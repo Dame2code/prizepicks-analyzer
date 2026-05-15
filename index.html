@@ -1,0 +1,1257 @@
+Prizepicks analyzer animated · HTML
+Copy
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrizePicks Analyzer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap');
+ 
+  :root {
+    --bg: #080b10;
+    --surface: #0e1318;
+    --card: #131920;
+    --border: #1e2a35;
+    --accent: #00e5a0;
+    --accent2: #ff4b6e;
+    --accent3: #f7b731;
+    --text: #e8edf2;
+    --muted: #5a6a78;
+    --up: #00e5a0;
+    --down: #ff4b6e;
+  }
+ 
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+ 
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+    animation: gridShift 20s linear infinite;
+  }
+ 
+  @keyframes gridShift {
+    0% { background-position: 0 0; }
+    100% { background-position: 40px 40px; }
+  }
+ 
+  /* Ambient orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.07;
+    pointer-events: none;
+    z-index: 0;
+    animation: orbFloat 12s ease-in-out infinite;
+  }
+ 
+  .orb-1 {
+    width: 400px; height: 400px;
+    background: var(--accent);
+    top: -100px; left: -100px;
+    animation-delay: 0s;
+  }
+ 
+  .orb-2 {
+    width: 300px; height: 300px;
+    background: var(--accent2);
+    bottom: 10%; right: -80px;
+    animation-delay: -4s;
+  }
+ 
+  .orb-3 {
+    width: 200px; height: 200px;
+    background: var(--accent3);
+    top: 50%; left: 50%;
+    animation-delay: -8s;
+  }
+ 
+  @keyframes orbFloat {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(20px, -30px) scale(1.05); }
+    66% { transform: translate(-15px, 20px) scale(0.95); }
+  }
+ 
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+ 
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 36px;
+    animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+ 
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+ 
+  .logo-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: #000;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    animation: logoPulse 3s ease-in-out infinite;
+  }
+ 
+  @keyframes logoPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0,229,160,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(0,229,160,0); }
+  }
+ 
+  .logo-icon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 60%);
+    border-radius: inherit;
+  }
+ 
+  /* Shine sweep on logo */
+  .logo-icon::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -75%;
+    width: 50%;
+    height: 200%;
+    background: rgba(255,255,255,0.35);
+    transform: skewX(-20deg);
+    animation: logoShine 4s ease-in-out infinite;
+  }
+ 
+  @keyframes logoShine {
+    0%, 80%, 100% { left: -75%; opacity: 0; }
+    10% { opacity: 1; }
+    40% { left: 175%; opacity: 0; }
+  }
+ 
+  .header-text h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: var(--text);
+    line-height: 1;
+  }
+ 
+  .header-text p {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+ 
+  /* Live dot */
+  .live-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-top: 5px;
+  }
+ 
+  .live-dot::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: blink 1.4s ease-in-out infinite;
+  }
+ 
+  @keyframes blink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(0.7); }
+  }
+ 
+  /* ── Search Section ── */
+  .search-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    animation: slideUp 0.6s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+ 
+  .search-section:hover {
+    border-color: rgba(0,229,160,0.2);
+    box-shadow: 0 0 30px rgba(0,229,160,0.04);
+  }
+ 
+  /* Corner accent */
+  .search-section::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 60px; height: 60px;
+    background: linear-gradient(135deg, rgba(0,229,160,0.12) 0%, transparent 70%);
+    border-radius: 16px 0 0 0;
+    pointer-events: none;
+  }
+ 
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+ 
+  .search-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+  }
+ 
+  .field label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    font-family: 'DM Mono', monospace;
+  }
+ 
+  .field input, .field select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+  }
+ 
+  .field input:focus, .field select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,229,160,0.1), 0 0 20px rgba(0,229,160,0.05);
+    background: rgba(0,229,160,0.03);
+  }
+ 
+  .field input::placeholder { color: var(--muted); }
+  select option { background: #131920; }
+ 
+  /* ── Analyze Button ── */
+  .analyze-btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 28px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    white-space: nowrap;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+  }
+ 
+  .analyze-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0s;
+  }
+ 
+  .analyze-btn:hover {
+    background: #00ffb3;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,229,160,0.35);
+  }
+ 
+  .analyze-btn:hover::before {
+    left: 100%;
+    transition: left 0.5s ease;
+  }
+ 
+  .analyze-btn:active { transform: translateY(0); box-shadow: none; }
+  .analyze-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+ 
+  .line-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+ 
+  /* ── Loading ── */
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+ 
+  .loading.active { display: block; animation: fadeIn 0.3s ease; }
+ 
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.98); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+ 
+  /* Scanning line on loading card */
+  .loading::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: scanLine 2s ease-in-out infinite;
+    top: 0;
+  }
+ 
+  @keyframes scanLine {
+    0% { top: 0; opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+ 
+  /* Triple-ring spinner */
+  .spinner-wrap {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 20px;
+  }
+ 
+  .spinner-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid transparent;
+  }
+ 
+  .spinner-ring:nth-child(1) {
+    border-top-color: var(--accent);
+    animation: spin 1s linear infinite;
+  }
+ 
+  .spinner-ring:nth-child(2) {
+    inset: 6px;
+    border-right-color: rgba(0,229,160,0.5);
+    animation: spin 0.7s linear infinite reverse;
+  }
+ 
+  .spinner-ring:nth-child(3) {
+    inset: 14px;
+    border-bottom-color: rgba(0,229,160,0.25);
+    animation: spin 1.4s linear infinite;
+  }
+ 
+  @keyframes spin { to { transform: rotate(360deg); } }
+ 
+  .loading-status {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    min-height: 20px;
+    transition: opacity 0.3s;
+  }
+ 
+  .loading-sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+ 
+  /* Dot trail */
+  .dot-trail {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 16px;
+  }
+ 
+  .dot-trail span {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--border);
+    animation: dotPop 1.2s ease-in-out infinite;
+  }
+ 
+  .dot-trail span:nth-child(1) { animation-delay: 0s; }
+  .dot-trail span:nth-child(2) { animation-delay: 0.2s; }
+  .dot-trail span:nth-child(3) { animation-delay: 0.4s; }
+  .dot-trail span:nth-child(4) { animation-delay: 0.6s; }
+  .dot-trail span:nth-child(5) { animation-delay: 0.8s; }
+ 
+  @keyframes dotPop {
+    0%, 100% { background: var(--border); transform: scale(1); }
+    50% { background: var(--accent); transform: scale(1.5); }
+  }
+ 
+  /* ── Results ── */
+  .results { display: none; }
+  .results.active { display: block; }
+ 
+  /* ── Verdict Card ── */
+  .verdict-card {
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    border: 2px solid;
+    position: relative;
+    overflow: hidden;
+    animation: revealCard 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+ 
+  @keyframes revealCard {
+    from { opacity: 0; transform: translateY(24px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+ 
+  .verdict-card.up {
+    background: linear-gradient(135deg, rgba(0,229,160,0.08), rgba(0,229,160,0.03));
+    border-color: var(--up);
+  }
+ 
+  .verdict-card.down {
+    background: linear-gradient(135deg, rgba(255,75,110,0.08), rgba(255,75,110,0.03));
+    border-color: var(--down);
+  }
+ 
+  .verdict-card.neutral {
+    background: linear-gradient(135deg, rgba(247,183,49,0.08), rgba(247,183,49,0.03));
+    border-color: var(--accent3);
+  }
+ 
+  .verdict-glow {
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.18;
+    pointer-events: none;
+    animation: glowPulse 3s ease-in-out infinite;
+  }
+ 
+  @keyframes glowPulse {
+    0%, 100% { opacity: 0.15; transform: scale(1); }
+    50% { opacity: 0.25; transform: scale(1.15); }
+  }
+ 
+  .verdict-card.up .verdict-glow { background: var(--up); }
+  .verdict-card.down .verdict-glow { background: var(--down); }
+  .verdict-card.neutral .verdict-glow { background: var(--accent3); }
+ 
+  /* Animated border sweep */
+  .verdict-card::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 18px;
+    background: transparent;
+    pointer-events: none;
+    z-index: 2;
+  }
+ 
+  .verdict-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+ 
+  .player-name-display {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 2px;
+    line-height: 1;
+    animation: nameReveal 0.5s 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+ 
+  @keyframes nameReveal {
+    from { opacity: 0; transform: translateX(-10px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+ 
+  .verdict-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    padding: 8px 20px;
+    border-radius: 8px;
+    border: 2px solid;
+    animation: badgePop 0.5s 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    position: relative;
+    overflow: hidden;
+  }
+ 
+  @keyframes badgePop {
+    from { opacity: 0; transform: scale(0.7) rotate(-5deg); }
+    to   { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+ 
+  .verdict-card.up .verdict-badge { color: var(--up); border-color: var(--up); }
+  .verdict-card.down .verdict-badge { color: var(--down); border-color: var(--down); }
+  .verdict-card.neutral .verdict-badge { color: var(--accent3); border-color: var(--accent3); }
+ 
+  .verdict-arrow {
+    font-size: 24px;
+    animation: arrowBounce 1.5s ease-in-out infinite;
+  }
+ 
+  .verdict-card.up .verdict-arrow { animation-name: arrowBounceUp; }
+  .verdict-card.down .verdict-arrow { animation-name: arrowBounceDown; }
+ 
+  @keyframes arrowBounceUp {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+ 
+  @keyframes arrowBounceDown {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(4px); }
+  }
+ 
+  /* Confidence bar */
+  .confidence-bar-wrap { margin-bottom: 16px; }
+ 
+  .confidence-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+ 
+  .confidence-pct {
+    animation: countUp 1s 0.4s ease both;
+  }
+ 
+  @keyframes countUp {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+ 
+  .confidence-bar {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+ 
+  .confidence-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+    position: relative;
+    overflow: hidden;
+  }
+ 
+  /* Shimmer on confidence bar */
+  .confidence-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+    animation: barShimmer 2s 1.5s ease-in-out infinite;
+  }
+ 
+  @keyframes barShimmer {
+    0% { left: -60%; }
+    100% { left: 160%; }
+  }
+ 
+  .verdict-card.up .confidence-fill { background: linear-gradient(90deg, #00c87e, var(--up)); }
+  .verdict-card.down .confidence-fill { background: linear-gradient(90deg, #cc3a57, var(--down)); }
+  .verdict-card.neutral .confidence-fill { background: linear-gradient(90deg, #c49228, var(--accent3)); }
+ 
+  .verdict-summary {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #b0bec8;
+    animation: fadeInUp 0.5s 0.6s ease both;
+  }
+ 
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+ 
+  /* ── Analysis Grid ── */
+  .analysis-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+ 
+  .analysis-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    animation: fadeInUp 0.5s ease both;
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+ 
+  .analysis-card:hover {
+    border-color: rgba(0,229,160,0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+ 
+  .analysis-card:nth-child(1) { animation-delay: 0.15s; }
+  .analysis-card:nth-child(2) { animation-delay: 0.25s; }
+ 
+  .analysis-card h3 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+ 
+  .analysis-card h3 .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    animation: dotPulse 2s ease-in-out infinite;
+  }
+ 
+  @keyframes dotPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0,229,160,0.4); }
+    50% { box-shadow: 0 0 0 4px rgba(0,229,160,0); }
+  }
+ 
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(30,42,53,0.6);
+    font-size: 13px;
+    animation: rowFadeIn 0.4s ease both;
+  }
+ 
+  .stat-row:nth-child(2) { animation-delay: 0.05s; }
+  .stat-row:nth-child(3) { animation-delay: 0.1s; }
+  .stat-row:nth-child(4) { animation-delay: 0.15s; }
+  .stat-row:nth-child(5) { animation-delay: 0.2s; }
+  .stat-row:nth-child(6) { animation-delay: 0.25s; }
+  .stat-row:nth-child(7) { animation-delay: 0.3s; }
+ 
+  @keyframes rowFadeIn {
+    from { opacity: 0; transform: translateX(-6px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+ 
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { color: var(--muted); }
+  .stat-value { font-family: 'DM Mono', monospace; font-weight: 500; }
+ 
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    transition: transform 0.2s;
+  }
+ 
+  .tag:hover { transform: scale(1.05); }
+ 
+  .tag.positive { background: rgba(0,229,160,0.12); color: var(--up); }
+  .tag.negative { background: rgba(255,75,110,0.12); color: var(--down); }
+  .tag.neutral { background: rgba(247,183,49,0.12); color: var(--accent3); }
+ 
+  /* ── Game Log ── */
+  .game-log {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+    animation: fadeInUp 0.5s 0.35s ease both;
+    transition: border-color 0.3s;
+  }
+ 
+  .game-log:hover { border-color: rgba(247,183,49,0.2); }
+ 
+  .game-log h3 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+ 
+  .game-log h3 .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+ 
+  .games-table { width: 100%; font-size: 13px; border-collapse: collapse; }
+ 
+  .games-table th {
+    text-align: left;
+    padding: 6px 10px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-weight: 400;
+    font-size: 11px;
+    border-bottom: 1px solid var(--border);
+  }
+ 
+  .games-table td {
+    padding: 10px 10px;
+    border-bottom: 1px solid rgba(30,42,53,0.4);
+    vertical-align: middle;
+  }
+ 
+  .games-table tbody tr {
+    animation: rowSlideIn 0.4s ease both;
+    transition: background 0.2s;
+  }
+ 
+  .games-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+ 
+  .games-table tbody tr:nth-child(1) { animation-delay: 0.1s; }
+  .games-table tbody tr:nth-child(2) { animation-delay: 0.18s; }
+  .games-table tbody tr:nth-child(3) { animation-delay: 0.26s; }
+  .games-table tbody tr:nth-child(4) { animation-delay: 0.34s; }
+  .games-table tbody tr:nth-child(5) { animation-delay: 0.42s; }
+ 
+  @keyframes rowSlideIn {
+    from { opacity: 0; transform: translateX(-12px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+ 
+  .games-table tr:last-child td { border-bottom: none; }
+ 
+  .hit-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    position: relative;
+  }
+ 
+  .hit-dot.hit {
+    background: var(--up);
+    animation: hitGlow 2s ease-in-out infinite;
+  }
+ 
+  .hit-dot.miss { background: var(--down); }
+ 
+  @keyframes hitGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0,229,160,0.5); }
+    50% { box-shadow: 0 0 0 5px rgba(0,229,160,0); }
+  }
+ 
+  /* ── Key Factors ── */
+  .factors-list { list-style: none; }
+ 
+  .factors-list li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    border-bottom: 1px solid rgba(30,42,53,0.4);
+    border-radius: 8px;
+    animation: factorReveal 0.4s ease both;
+    transition: background 0.2s, transform 0.2s;
+    margin-bottom: 2px;
+  }
+ 
+  .factors-list li:hover {
+    background: rgba(255,255,255,0.02);
+    transform: translateX(4px);
+  }
+ 
+  .factors-list li:nth-child(1) { animation-delay: 0.1s; }
+  .factors-list li:nth-child(2) { animation-delay: 0.2s; }
+  .factors-list li:nth-child(3) { animation-delay: 0.3s; }
+  .factors-list li:nth-child(4) { animation-delay: 0.4s; }
+ 
+  @keyframes factorReveal {
+    from { opacity: 0; transform: translateX(-8px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+ 
+  .factors-list li:last-child { border-bottom: none; margin-bottom: 0; }
+  .factor-icon { flex-shrink: 0; margin-top: 1px; font-size: 16px; }
+ 
+  /* ── Disclaimer ── */
+  .disclaimer {
+    background: rgba(247,183,49,0.05);
+    border: 1px solid rgba(247,183,49,0.2);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-top: 8px;
+    animation: fadeInUp 0.5s 0.5s ease both;
+  }
+ 
+  .disclaimer strong { color: var(--accent3); }
+ 
+  /* ── Error ── */
+  .error-msg {
+    background: rgba(255,75,110,0.08);
+    border: 1px solid rgba(255,75,110,0.25);
+    border-radius: 12px;
+    padding: 20px;
+    color: var(--down);
+    font-size: 14px;
+    display: none;
+    margin-bottom: 20px;
+    animation: shake 0.4s ease;
+  }
+ 
+  .error-msg.active { display: block; }
+ 
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+ 
+  .section-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+ 
+  @media (max-width: 600px) {
+    .search-row { grid-template-columns: 1fr; }
+    .analysis-grid { grid-template-columns: 1fr; }
+    .line-row { grid-template-columns: 1fr; }
+    .verdict-top { flex-direction: column; }
+    .player-name-display { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+ 
+<!-- Ambient orbs -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+ 
+<div class="wrapper">
+ 
+  <div class="header">
+    <div class="logo-icon">PP</div>
+    <div class="header-text">
+      <h1>PrizePicks Analyzer</h1>
+      <p>AI-Powered Up / Down Intelligence</p>
+      <div class="live-dot">LIVE SEARCH</div>
+    </div>
+  </div>
+ 
+  <div class="search-section">
+    <div class="search-row">
+      <div class="field">
+        <label>Player Name</label>
+        <input type="text" id="playerInput" placeholder="e.g. Jayson Tatum" />
+      </div>
+      <div class="field">
+        <label>Sport / League</label>
+        <select id="sportInput">
+          <option value="NBA">NBA — Basketball</option>
+          <option value="NFL">NFL — Football</option>
+          <option value="MLB">MLB — Baseball</option>
+          <option value="NHL">NHL — Hockey</option>
+          <option value="WNBA">WNBA — Basketball</option>
+          <option value="PGA">PGA — Golf</option>
+          <option value="MLS">MLS — Soccer</option>
+        </select>
+      </div>
+      <button class="analyze-btn" id="analyzeBtn" onclick="runAnalysis()">ANALYZE</button>
+    </div>
+    <div class="line-row">
+      <div class="field">
+        <label>Stat Category</label>
+        <input type="text" id="statInput" placeholder="e.g. Points, Rebounds, Assists" />
+      </div>
+      <div class="field">
+        <label>PrizePicks Line</label>
+        <input type="number" id="lineInput" placeholder="e.g. 24.5" step="0.5" />
+      </div>
+    </div>
+  </div>
+ 
+  <div class="loading" id="loadingDiv">
+    <div class="spinner-wrap">
+      <div class="spinner-ring"></div>
+      <div class="spinner-ring"></div>
+      <div class="spinner-ring"></div>
+    </div>
+    <div class="loading-status" id="loadingText">Scouting player data...</div>
+    <div class="loading-sub">Powered by live web search</div>
+    <div class="dot-trail">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+ 
+  <div class="error-msg" id="errorDiv"></div>
+  <div class="results" id="resultsDiv"></div>
+ 
+</div>
+ 
+<script>
+const loadingMessages = [
+  "Scouting player data...",
+  "Checking injury reports...",
+  "Analyzing recent game logs...",
+  "Reviewing matchup defense stats...",
+  "Crunching the numbers..."
+];
+ 
+let loadingInterval;
+ 
+function startLoadingAnimation() {
+  let i = 0;
+  const el = document.getElementById('loadingText');
+  el.style.opacity = '1';
+  el.textContent = loadingMessages[0];
+  loadingInterval = setInterval(() => {
+    el.style.opacity = '0';
+    setTimeout(() => {
+      i = (i + 1) % loadingMessages.length;
+      el.textContent = loadingMessages[i];
+      el.style.opacity = '1';
+    }, 300);
+  }, 1800);
+}
+ 
+function stopLoadingAnimation() {
+  clearInterval(loadingInterval);
+}
+ 
+async function runAnalysis() {
+  const player = document.getElementById('playerInput').value.trim();
+  const sport = document.getElementById('sportInput').value;
+  const stat = document.getElementById('statInput').value.trim();
+  const line = document.getElementById('lineInput').value.trim();
+ 
+  if (!player) { showError("Please enter a player name."); return; }
+  if (!stat) { showError("Please enter a stat category (e.g. Points, Rebounds)."); return; }
+  if (!line) { showError("Please enter the PrizePicks line."); return; }
+ 
+  hideError();
+  document.getElementById('resultsDiv').classList.remove('active');
+  document.getElementById('loadingDiv').classList.add('active');
+  document.getElementById('analyzeBtn').disabled = true;
+  startLoadingAnimation();
+ 
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1500,
+        system: "You are a PrizePicks sports betting analyst. Use web_search to quickly look up the player's recent stats, injury status, and upcoming matchup. Then output ONLY a single valid JSON object — no markdown, no code fences, no explanation. The JSON must start with { and end with }.",
+        tools: [{ type: "web_search_20250305", name: "web_search" }],
+        messages: [{ role: "user", content: buildPrompt(player, sport, stat, line) }]
+      })
+    });
+ 
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error?.message || `API error ${res.status}`);
+    }
+ 
+    const data = await res.json();
+    const rawText = (data.content || [])
+      .filter(b => b.type === "text")
+      .map(b => b.text)
+      .join("")
+      .trim();
+ 
+    const parsed = extractJSON(rawText);
+    if (!parsed) throw new Error("Could not parse response. Please try again.");
+ 
+    stopLoadingAnimation();
+    document.getElementById('loadingDiv').classList.remove('active');
+    document.getElementById('analyzeBtn').disabled = false;
+ 
+    renderResults(parsed, player, sport, stat, line);
+ 
+  } catch (err) {
+    stopLoadingAnimation();
+    document.getElementById('loadingDiv').classList.remove('active');
+    document.getElementById('analyzeBtn').disabled = false;
+    showError("Analysis failed: " + err.message);
+  }
+}
+ 
+function extractJSON(text) {
+  try { return JSON.parse(text); } catch {}
+  const stripped = text.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+  try { return JSON.parse(stripped); } catch {}
+  const start = stripped.indexOf('{');
+  const end = stripped.lastIndexOf('}');
+  if (start !== -1 && end !== -1) {
+    try { return JSON.parse(stripped.substring(start, end + 1)); } catch {}
+  }
+  return null;
+}
+ 
+function buildPrompt(player, sport, stat, line) {
+  return `You are a PrizePicks analyst. Search the web for:
+1. "${player}" recent ${sport} game log — last 5 games for ${stat}
+2. "${player}" injury status today
+3. "${player}" next opponent and their defense vs ${stat}
+ 
+After searching, respond ONLY with this JSON (no markdown, no extra text):
+ 
+{
+  "verdict": "UP" or "DOWN" or "SKIP",
+  "confidence": <integer 50-95>,
+  "summary": "<2-3 sentence reason>",
+  "player_info": {
+    "team": "<team>",
+    "position": "<pos>",
+    "injury_status": "<healthy|questionable|doubtful|out|unknown>",
+    "injury_note": "<note or None>",
+    "season_avg": "<season avg for ${stat}>",
+    "last5_avg": "<last-5 avg for ${stat}>",
+    "trend": "UP" or "DOWN" or "STABLE"
+  },
+  "opponent_analysis": {
+    "opponent": "<opponent>",
+    "defense_rank": "<rank vs ${stat}>",
+    "matchup_rating": "FAVORABLE" or "NEUTRAL" or "TOUGH",
+    "matchup_note": "<one sentence>"
+  },
+  "recent_games": [
+    { "game": "<opp>", "value": <number>, "hit": <true if value > ${line} else false>, "note": "<note>" },
+    { "game": "<opp>", "value": <number>, "hit": <true/false>, "note": "" },
+    { "game": "<opp>", "value": <number>, "hit": <true/false>, "note": "" },
+    { "game": "<opp>", "value": <number>, "hit": <true/false>, "note": "" },
+    { "game": "<opp>", "value": <number>, "hit": <true/false>, "note": "" }
+  ],
+  "key_factors": [
+    { "icon": "✅" or "⚠️" or "❌", "text": "<factor>" },
+    { "icon": "✅" or "⚠️" or "❌", "text": "<factor>" },
+    { "icon": "✅" or "⚠️" or "❌", "text": "<factor>" },
+    { "icon": "✅" or "⚠️" or "❌", "text": "<factor>" }
+  ],
+  "line": ${line},
+  "stat": "${stat}"
+}`;
+}
+ 
+function renderResults(d, player, sport, stat, line) {
+  const verdictClass = d.verdict === 'UP' ? 'up' : d.verdict === 'DOWN' ? 'down' : 'neutral';
+  const verdictArrow = d.verdict === 'UP' ? '▲' : d.verdict === 'DOWN' ? '▼' : '—';
+ 
+  const injuryTagClass = (d.player_info.injury_status || '').toLowerCase().includes('healthy') ? 'positive'
+    : (d.player_info.injury_status || '').toLowerCase().includes('out') ? 'negative' : 'neutral';
+ 
+  const matchupTagClass = d.opponent_analysis.matchup_rating === 'FAVORABLE' ? 'positive'
+    : d.opponent_analysis.matchup_rating === 'TOUGH' ? 'negative' : 'neutral';
+ 
+  const trendClass = d.player_info.trend === 'UP' ? 'positive' : d.player_info.trend === 'DOWN' ? 'negative' : 'neutral';
+ 
+  const hits = (d.recent_games || []).filter(g => g.hit).length;
+  const total = (d.recent_games || []).length;
+  const hitRate = total > 0 ? Math.round((hits / total) * 100) : 'N/A';
+ 
+  const gamesRows = (d.recent_games || []).map(g => {
+    const dotClass = g.hit ? 'hit' : 'miss';
+    const valueColor = g.hit ? '#00e5a0' : '#ff4b6e';
+    return `<tr>
+      <td style="color:#8a9aa8">${g.game}</td>
+      <td style="font-family:'DM Mono',monospace; color:${valueColor}; font-weight:500">${g.value}</td>
+      <td><span class="hit-dot ${dotClass}"></span></td>
+      <td style="color:#5a6a78; font-size:12px">${g.note || ''}</td>
+    </tr>`;
+  }).join('');
+ 
+  const factorsHtml = (d.key_factors || []).map(f =>
+    `<li><span class="factor-icon">${f.icon}</span><span>${f.text}</span></li>`
+  ).join('');
+ 
+  const hitRateColor = typeof hitRate === 'number' && hitRate >= 60 ? '#00e5a0'
+    : typeof hitRate === 'number' && hitRate < 40 ? '#ff4b6e' : '#f7b731';
+ 
+  const html = `
+    <div class="verdict-card ${verdictClass}">
+      <div class="verdict-glow"></div>
+      <div class="verdict-top">
+        <div>
+          <div class="player-name-display">${player.toUpperCase()}</div>
+          <div style="font-size:13px; color:var(--muted); margin-top:4px; font-family:'DM Mono',monospace">
+            ${sport} · ${d.player_info.team || ''} · ${stat} · Line: ${line}
+          </div>
+        </div>
+        <div class="verdict-badge">
+          <span class="verdict-arrow">${verdictArrow}</span>
+          ${d.verdict}
+        </div>
+      </div>
+      <div class="confidence-bar-wrap">
+        <div class="confidence-label">
+          <span>Confidence</span>
+          <span class="confidence-pct">${d.confidence}%</span>
+        </div>
+        <div class="confidence-bar">
+          <div class="confidence-fill" id="confFill"></div>
+        </div>
+      </div>
+      <div class="verdict-summary">${d.summary || ''}</div>
+    </div>
+ 
+    <div class="analysis-grid">
+      <div class="analysis-card">
+        <h3><span class="dot"></span>Player Status</h3>
+        <div class="stat-row"><span class="stat-label">Team</span><span class="stat-value">${d.player_info.team || '—'}</span></div>
+        <div class="stat-row"><span class="stat-label">Position</span><span class="stat-value">${d.player_info.position || '—'}</span></div>
+        <div class="stat-row"><span class="stat-label">Injury</span><span class="tag ${injuryTagClass}">${d.player_info.injury_status || 'Unknown'}</span></div>
+        ${d.player_info.injury_note && d.player_info.injury_note !== 'None' ? `<div class="stat-row"><span class="stat-label" style="max-width:60%">${d.player_info.injury_note}</span></div>` : ''}
+        <div class="stat-row"><span class="stat-label">Season Avg (${stat})</span><span class="stat-value">${d.player_info.season_avg || '—'}</span></div>
+        <div class="stat-row"><span class="stat-label">Last 5 Avg</span><span class="stat-value">${d.player_info.last5_avg || '—'}</span></div>
+        <div class="stat-row"><span class="stat-label">Trend</span><span class="tag ${trendClass}">${d.player_info.trend || '—'}</span></div>
+      </div>
+ 
+      <div class="analysis-card">
+        <h3><span class="dot" style="background:#ff4b6e"></span>Matchup Analysis</h3>
+        <div class="stat-row"><span class="stat-label">Opponent</span><span class="stat-value">${d.opponent_analysis.opponent || '—'}</span></div>
+        <div class="stat-row"><span class="stat-label">Def. Rank vs ${stat}</span><span class="stat-value">${d.opponent_analysis.defense_rank || '—'}</span></div>
+        <div class="stat-row"><span class="stat-label">Matchup</span><span class="tag ${matchupTagClass}">${d.opponent_analysis.matchup_rating || '—'}</span></div>
+        <div class="stat-row" style="padding-top:12px"><span class="stat-label" style="font-size:12px; line-height:1.5; color:#8a9aa8">${d.opponent_analysis.matchup_note || ''}</span></div>
+        <div class="section-divider" style="margin:12px 0"></div>
+        <div class="stat-row"><span class="stat-label">Last 5 Hit Rate</span><span class="stat-value" style="color:${hitRateColor}">${typeof hitRate === 'number' ? hitRate + '%' : hitRate}</span></div>
+        <div class="stat-row"><span class="stat-label">Hits / Total</span><span class="stat-value">${hits} / ${total}</span></div>
+      </div>
+    </div>
+ 
+    <div class="game-log">
+      <h3><span class="dot" style="background:#f7b731; animation: dotPulse 2s 0.5s ease-in-out infinite;"></span>Recent Game Log — ${stat}</h3>
+      <table class="games-table">
+        <thead><tr><th>OPP</th><th>${stat.toUpperCase()}</th><th>LINE HIT</th><th>NOTE</th></tr></thead>
+        <tbody>${gamesRows}</tbody>
+      </table>
+    </div>
+ 
+    <div class="analysis-card" style="margin-bottom:20px">
+      <h3><span class="dot" style="background:#a78bfa; animation: dotPulse 2s 1s ease-in-out infinite;"></span>Key Factors</h3>
+      <ul class="factors-list">${factorsHtml}</ul>
+    </div>
+ 
+    <div class="disclaimer">
+      <strong>⚠️ For Entertainment Only.</strong> This tool uses AI + live web search to generate insights.
+      Stats and injury info may not reflect real-time data. Always verify before placing picks.
+      Bet responsibly and within your means.
+    </div>
+  `;
+ 
+  const resultsDiv = document.getElementById('resultsDiv');
+  resultsDiv.innerHTML = html;
+  resultsDiv.classList.add('active');
+ 
+  // Animate confidence bar after paint
+  setTimeout(() => {
+    const fill = document.getElementById('confFill');
+    if (fill) fill.style.width = d.confidence + '%';
+  }, 120);
+}
+ 
+function showError(msg) {
+  const el = document.getElementById('errorDiv');
+  el.textContent = msg;
+  el.classList.remove('active');
+  void el.offsetWidth; // force reflow to restart shake animation
+  el.classList.add('active');
+}
+ 
+function hideError() {
+  document.getElementById('errorDiv').classList.remove('active');
+}
+ 
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') runAnalysis();
+});
+</script>
+</body>
+</html>
+ 
